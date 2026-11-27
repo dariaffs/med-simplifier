@@ -6,7 +6,7 @@ from scipy.cluster.hierarchy import dendrogram, linkage, fcluster
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "output")
 GRAPHS_DIR = os.path.join(os.path.dirname(__file__), "..", "graphs")
-MIN_K, MAX_K = 8, 25
+MIN_K, MAX_K = 15, 30
 
 for lang in ["en", "ru"]:
     corr = pd.read_csv(os.path.join(DATA_DIR, f"correlation_matrix_{lang}.csv"), index_col=0)
