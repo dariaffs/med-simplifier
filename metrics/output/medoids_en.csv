@@ -1,0 +1,13 @@
+cluster,medoid
+1,flesch_re
+2,TTR_lemma
+3,OVIX
+4,prtf_ratio
+5,cc
+6,sconj_ratio
+7,adjf_ratio
+8,noun_ratio
+9,numr_ratio
+10,infn_ratio
+11,autosem_ratio
+12,rare_word_ratio
