@@ -1,12 +1,11 @@
-from transformers import AutoTokenizer, AutoModelForSeq2SeqLM, AutoConfig
+from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
 
 MODEL_DIR = "models/mt5_baseline"
 PREFIX = "simplify: "
 
 tokenizer = AutoTokenizer.from_pretrained(MODEL_DIR)
-config = AutoConfig.from_pretrained(MODEL_DIR)
-config.tie_word_embeddings = False
-model = AutoModelForSeq2SeqLM.from_pretrained(MODEL_DIR, config=config)
+model = AutoModelForSeq2SeqLM.from_pretrained(MODEL_DIR)
+model.tie_weights()
 model.eval()
 
 examples = [
