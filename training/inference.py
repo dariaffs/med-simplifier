@@ -20,7 +20,7 @@ def load_jsonl(path, n):
 for lang in ["en", "ru"]:
     path = os.path.join(DATA_DIR, f"final_{lang}", "test.jsonl")
     samples = load_jsonl(path, N)
-    print(lang.upper()})
+    print(lang.upper())
     for i, row in enumerate(samples):
         inputs = tokenizer(PREFIX + row["source"], return_tensors="pt", truncation=True, max_length=512)
         outputs = model.generate(
