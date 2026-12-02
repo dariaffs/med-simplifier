@@ -1,10 +1,12 @@
-from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+from transformers import AutoTokenizer, AutoModelForSeq2SeqLM, AutoConfig
 
 MODEL_DIR = "models/mt5_baseline"
 PREFIX = "simplify: "
 
 tokenizer = AutoTokenizer.from_pretrained(MODEL_DIR)
-model = AutoModelForSeq2SeqLM.from_pretrained(MODEL_DIR)
+config = AutoConfig.from_pretrained(MODEL_DIR)
+config.tie_word_embeddings = False
+model = AutoModelForSeq2SeqLM.from_pretrained(MODEL_DIR, config=config)
 model.eval()
 
 examples = [
@@ -14,7 +16,14 @@ examples = [
 
 for lang, text in examples:
     inputs = tokenizer(PREFIX + text, return_tensors="pt", truncation=True, max_length=512)
-    outputs = model.generate(**inputs, max_new_tokens=128)
+    outputs = model.generate(
+        **inputs,
+        max_new_tokens=128,
+        num_beams=4,
+        no_repeat_ngram_size=3,
+        early_stopping=True,
+        decoder_start_token_id=tokenizer.pad_token_id,
+    )
     result = tokenizer.decode(outputs[0], skip_special_tokens=True)
     print(f"[{lang}] INPUT:  {text}")
     print(f"[{lang}] OUTPUT: {result}")
