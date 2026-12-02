@@ -1,11 +1,13 @@
+import os
 from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
 
-MODEL_DIR = "models/mt5_baseline"
+MODEL_DIR = os.path.join(os.path.dirname(__file__), "..", "models", "mt5_baseline")
 PREFIX = "simplify: "
 
 tokenizer = AutoTokenizer.from_pretrained(MODEL_DIR)
 model = AutoModelForSeq2SeqLM.from_pretrained(MODEL_DIR)
-model.tie_weights()
+model.encoder.embed_tokens.weight = model.shared.weight
+model.decoder.embed_tokens.weight = model.shared.weight
 model.eval()
 
 examples = [
