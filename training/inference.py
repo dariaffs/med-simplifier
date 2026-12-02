@@ -1,0 +1,21 @@
+from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+
+MODEL_DIR = "models/mt5_baseline"
+PREFIX = "simplify: "
+
+tokenizer = AutoTokenizer.from_pretrained(MODEL_DIR)
+model = AutoModelForSeq2SeqLM.from_pretrained(MODEL_DIR)
+model.eval()
+
+examples = [
+    ("en", "Breath and body smell and nausea may occur; high doses may cause burning in the mouth, esophagus, and stomach."),
+    ("ru", "Опиоиды - это эйфорианты, вызывающие седативный эффект."),
+]
+
+for lang, text in examples:
+    inputs = tokenizer(PREFIX + text, return_tensors="pt", truncation=True, max_length=512)
+    outputs = model.generate(**inputs, max_new_tokens=128)
+    result = tokenizer.decode(outputs[0], skip_special_tokens=True)
+    print(f"[{lang}] INPUT:  {text}")
+    print(f"[{lang}] OUTPUT: {result}")
+    print()

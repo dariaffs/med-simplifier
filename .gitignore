@@ -5,3 +5,4 @@ data/scraping/raw_data/
 data/processing/cleaned_data/
 data/processing/auto_align/
 data/final/
+.DS_Store
