@@ -17,7 +17,7 @@ OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "..", "models", "mt5_baseli
 PREFIX = "simplify: "
 MAX_INPUT_LEN = 512
 MAX_TARGET_LEN = 256
-BATCH_SIZE = 8
+BATCH_SIZE = 4
 EPOCHS = 3
 LR = 5e-5
 
@@ -63,6 +63,7 @@ rouge = evaluate.load("rouge")
 
 def compute_metrics(eval_pred):
     preds, labels = eval_pred
+    preds = np.where(preds < 0, tokenizer.pad_token_id, preds)
     labels = np.where(labels != -100, labels, tokenizer.pad_token_id)
     decoded_preds = tokenizer.batch_decode(preds, skip_special_tokens=True)
     decoded_labels = tokenizer.batch_decode(labels, skip_special_tokens=True)
@@ -74,14 +75,18 @@ def compute_metrics(eval_pred):
 args = Seq2SeqTrainingArguments(
     output_dir=OUTPUT_DIR,
     per_device_train_batch_size=BATCH_SIZE,
+    gradient_accumulation_steps=2,
+    gradient_checkpointing=True,
     num_train_epochs=EPOCHS,
     learning_rate=LR,
+    optim="adafactor",
     warmup_steps=500,
-    fp16=False,
+    fp16=True,
     logging_steps=100,
     eval_strategy="epoch",
     per_device_eval_batch_size=BATCH_SIZE,
     save_strategy="epoch",
+    save_only_model=True,
     load_best_model_at_end=True,
     metric_for_best_model="rougeL",
     predict_with_generate=True,
@@ -93,7 +98,7 @@ trainer = Seq2SeqTrainer(
     args=args,
     train_dataset=tokenized["train"],
     eval_dataset=tokenized["val"],
-    tokenizer=tokenizer,
+    processing_class=tokenizer,
     data_collator=collator,
     compute_metrics=compute_metrics,
 )
