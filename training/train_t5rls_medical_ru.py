@@ -11,9 +11,9 @@ from transformers import (
 )
 import evaluate
 
-MODEL_NAME = "athugodage/T5-RLS2000"
+MODEL_NAME = "annadmitrieva/rut5-base-par-simp"
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "final", "final_ru")
-OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "..", "models", "t5rls2000_medical_ru")
+OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "..", "models", "rut5_simp_medical_ru")
 MAX_INPUT_LEN = 512
 MAX_TARGET_LEN = 256
 BATCH_SIZE = 1

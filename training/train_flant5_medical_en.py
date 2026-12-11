@@ -18,9 +18,9 @@ PREFIX = "Simplify: "
 MAX_INPUT_LEN = 512
 MAX_TARGET_LEN = 256
 BATCH_SIZE = 1
-GRAD_ACCUM = 8  # effective batch size = 8
+GRAD_ACCUM = 8
 EPOCHS = 3
-LR = 1e-5  # ниже оригинального WikiLarge-обучения, чтобы избежать catastrophic forgetting
+LR = 1e-5 
 
 def load_jsonl(path):
     with open(path, encoding="utf-8") as f:
