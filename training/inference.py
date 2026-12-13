@@ -1,38 +1,65 @@
+import argparse
 import os
 import json
 from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
 
-MODEL_DIR = os.path.join(os.path.dirname(__file__), "..", "models", "mt5_baseline")
+MODELS_ROOT = os.path.join(os.path.dirname(__file__), "..", "models")
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "final")
-PREFIX = "simplify: "
-N = 10
 
-tokenizer = AutoTokenizer.from_pretrained(MODEL_DIR)
-model = AutoModelForSeq2SeqLM.from_pretrained(MODEL_DIR)
-model.encoder.embed_tokens.weight = model.shared.weight
-model.decoder.embed_tokens.weight = model.shared.weight
-model.eval()
+REGISTRY = {
+    "mt5_baseline": {
+        "path": os.path.join(MODELS_ROOT, "mt5_baseline"),
+        "langs": ["en", "ru"],
+        "prefix": "simplify: ",
+        "fix_embeddings": True,
+    },
+    "medt5_ru": {
+        "path": os.path.join(MODELS_ROOT, "medt5_medical_ru"),
+        "langs": ["ru"],
+        "prefix": "",
+        "fix_embeddings": False,
+    }
+}
+
+parser = argparse.ArgumentParser()
+parser.add_argument("models", nargs="+", choices=list(REGISTRY.keys()), default=list(REGISTRY.keys()))
+parser.add_argument("langs", nargs="+", choices=["en", "ru"], default=["en", "ru"])
+parser.add_argument("n", type=int, default=10)
+args = parser.parse_args()
 
 def load_jsonl(path, n):
     with open(path, encoding="utf-8") as f:
         return [json.loads(line) for _, line in zip(range(n), f)]
 
-for lang in ["en", "ru"]:
-    path = os.path.join(DATA_DIR, f"final_{lang}", "test.jsonl")
-    samples = load_jsonl(path, N)
-    print(lang.upper())
-    for i, row in enumerate(samples):
-        inputs = tokenizer(PREFIX + row["source"], return_tensors="pt", truncation=True, max_length=512)
-        outputs = model.generate(
-            **inputs,
-            max_new_tokens=128,
-            num_beams=4,
-            no_repeat_ngram_size=3,
-            early_stopping=True,
-            decoder_start_token_id=tokenizer.pad_token_id,
-        )
-        result = tokenizer.decode(outputs[0], skip_special_tokens=True)
-        print(f"\n[{i+1}]")
-        print(f"SRC: {row['source']}")
-        print(f"REF: {row['target']}")
-        print(f"OUT: {result}")
+for name in args.models:
+    cfg = REGISTRY[name]
+    if not os.path.exists(cfg["path"]):
+        continue
+
+
+    tokenizer = AutoTokenizer.from_pretrained(cfg["path"])
+    model = AutoModelForSeq2SeqLM.from_pretrained(cfg["path"])
+
+    if cfg["fix_embeddings"]:
+        model.encoder.embed_tokens.weight = model.shared.weight
+        model.decoder.embed_tokens.weight = model.shared.weight
+
+    model.eval()
+
+    generate_kwargs = dict(max_new_tokens=128, num_beams=4, no_repeat_ngram_size=3, early_stopping=True)
+    if cfg["fix_embeddings"]:
+        generate_kwargs["decoder_start_token_id"] = tokenizer.pad_token_id
+
+    for lang in args.langs:
+        if lang not in cfg["langs"]:
+            continue
+        samples = load_jsonl(os.path.join(DATA_DIR, f"final_{lang}", "test.jsonl"), args.n)
+        print(lang.upper())
+        for i, row in enumerate(samples):
+            inputs = tokenizer(cfg["prefix"] + row["source"], return_tensors="pt", truncation=True, max_length=512)
+            outputs = model.generate(**inputs, **generate_kwargs)
+            result = tokenizer.decode(outputs[0], skip_special_tokens=True)
+            print(f"\n[{i + 1}]")
+            print(f"SRC: {row['source']}")
+            print(f"REF: {row['target']}")
+            print(f"OUT: {result}")
