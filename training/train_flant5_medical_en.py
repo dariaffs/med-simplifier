@@ -11,9 +11,9 @@ from transformers import (
 )
 import evaluate
 
-MODEL_NAME = "eilamc14/flan-t5-large-text-simplification"
+MODEL_NAME = "eilamc14/t5-base-text-simplification"
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "final", "final_en")
-OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "..", "models", "flant5_medical_en")
+OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "..", "models", "t5base_simp_medical_en")
 PREFIX = "Simplify: "
 MAX_INPUT_LEN = 512
 MAX_TARGET_LEN = 256
