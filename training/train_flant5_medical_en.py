@@ -14,7 +14,7 @@ import evaluate
 MODEL_NAME = "eilamc14/t5-base-text-simplification"
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "final", "final_en")
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "..", "models", "t5base_simp_medical_en")
-PREFIX = "Simplify: "
+PREFIX = "simplify: "
 MAX_INPUT_LEN = 512
 MAX_TARGET_LEN = 256
 BATCH_SIZE = 1
