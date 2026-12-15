@@ -35,9 +35,9 @@ REGISTRY = {
 }
 
 parser = argparse.ArgumentParser()
-parser.add_argument("models", nargs="+", choices=list(REGISTRY.keys()), default=list(REGISTRY.keys()))
-parser.add_argument("langs", nargs="+", choices=["en", "ru"], default=["en", "ru"])
-parser.add_argument("n", type=int, default=10)
+parser.add_argument("--models", nargs="+", choices=list(REGISTRY.keys()), default=list(REGISTRY.keys()))
+parser.add_argument("--langs", nargs="+", choices=["en", "ru"], default=["en", "ru"])
+parser.add_argument("--n", type=int, default=10)
 args = parser.parse_args()
 
 def load_jsonl(path, n):
