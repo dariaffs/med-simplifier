@@ -1,7 +1,14 @@
 import argparse
 import os
+import sys
 import json
 from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+
+_log = open(os.path.join(os.path.dirname(__file__), "..", "inference_output.txt"), "w", encoding="utf-8")
+
+def p(*args, **kwargs):
+    print(*args, **kwargs)
+    print(*args, **{**kwargs, "file": _log})
 
 MODELS_ROOT = os.path.join(os.path.dirname(__file__), "..", "models")
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "final")
@@ -18,7 +25,13 @@ REGISTRY = {
         "langs": ["ru"],
         "prefix": "",
         "fix_embeddings": False,
-    }
+    },
+    "scifive_task_en": {
+        "path": os.path.join(MODELS_ROOT, "scifive_medical_en"),
+        "langs": ["en"],
+        "prefix": "",
+        "fix_embeddings": False,
+    },
 }
 
 parser = argparse.ArgumentParser()
@@ -54,12 +67,12 @@ for name in args.models:
         if lang not in cfg["langs"]:
             continue
         samples = load_jsonl(os.path.join(DATA_DIR, f"final_{lang}", "test.jsonl"), args.n)
-        print(lang.upper())
+        p(lang.upper())
         for i, row in enumerate(samples):
             inputs = tokenizer(cfg["prefix"] + row["source"], return_tensors="pt", truncation=True, max_length=512)
             outputs = model.generate(**inputs, **generate_kwargs)
             result = tokenizer.decode(outputs[0], skip_special_tokens=True)
-            print(f"\n[{i + 1}]")
-            print(f"SRC: {row['source']}")
-            print(f"REF: {row['target']}")
-            print(f"OUT: {result}")
+            p(f"\n[{i + 1}]")
+            p(f"SRC: {row['source']}")
+            p(f"REF: {row['target']}")
+            p(f"OUT: {result}")
