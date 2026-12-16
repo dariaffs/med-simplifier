@@ -3,12 +3,10 @@ import os
 import sys
 import json
 from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+from itertools import islice
 
-_log = open(os.path.join(os.path.dirname(__file__), "..", "inference_output.txt"), "w", encoding="utf-8")
-
-def p(*args, **kwargs):
-    print(*args, **kwargs)
-    print(*args, **{**kwargs, "file": _log})
+OUT_DIR = os.path.join(os.path.dirname(__file__), "..", "outputs")
+os.makedirs(OUT_DIR, exist_ok=True)
 
 MODELS_ROOT = os.path.join(os.path.dirname(__file__), "..", "models")
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "final")
@@ -54,7 +52,7 @@ args = parser.parse_args()
 
 def load_jsonl(path, n):
     with open(path, encoding="utf-8") as f:
-        return [json.loads(line) for _, line in zip(range(n), f)]
+        return [json.loads(line) for line in islice(f, n) if line.strip()]
 
 for name in args.models:
     cfg = REGISTRY[name]
@@ -75,20 +73,27 @@ for name in args.models:
     if cfg["fix_embeddings"]:
         generate_kwargs["decoder_start_token_id"] = tokenizer.pad_token_id
 
-    p('\n')
-    p(name.upper())
-    p('\n')
 
     for lang in args.langs:
         if lang not in cfg["langs"]:
             continue
         samples = load_jsonl(os.path.join(DATA_DIR, f"final_{lang}", "test.jsonl"), args.n)
-        p(lang.upper())
-        for i, row in enumerate(samples):
-            inputs = tokenizer(cfg["prefix"] + row["source"], return_tensors="pt", truncation=True, max_length=512)
-            outputs = model.generate(**inputs, **generate_kwargs)
-            result = tokenizer.decode(outputs[0], skip_special_tokens=True)
-            p(f"\n[{i + 1}]")
-            p(f"SRC: {row['source']}")
-            p(f"REF: {row['target']}")
-            p(f"OUT: {result}")
+        out_path = os.path.join(OUT_DIR, f"{name}_{lang}.jsonl")
+
+        with open(out_path, "w", encoding="utf-8") as f:
+            for i, row in enumerate(samples):
+                inputs = tokenizer(cfg["prefix"] + row["source"], return_tensors="pt", truncation=True, max_length=512)
+                outputs = model.generate(**inputs, **generate_kwargs)
+                result = tokenizer.decode(outputs[0], skip_special_tokens=True)
+
+                record = {
+                    "id": i,
+                    "model": name,
+                    "lang": lang,
+                    "source": row["source"],
+                    "reference": row["target"],
+                    "prediction": result,
+                }
+                f.write(json.dumps(record, ensure_ascii=False) + "\n")
+                f.flush()
+                print(f"{name} {lang}: {i + 1}/{len(samples)}")
