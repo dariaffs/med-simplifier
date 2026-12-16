@@ -32,6 +32,18 @@ REGISTRY = {
         "prefix": "",
         "fix_embeddings": False,
     },
+    "rut5_simp_medical_ru": {
+        "path": os.path.join(MODELS_ROOT, "rut5_simp_medical_ru"),
+        "langs": ["ru"],
+        "prefix": "",
+        "fix_embeddings": False,
+    },
+    "t5base_simp_medical_en": {
+        "path": os.path.join(MODELS_ROOT, "t5base_simp_medical_en"),
+        "langs": ["en"],
+        "prefix": "Simplify: ",
+        "fix_embeddings": False,
+    },
 }
 
 parser = argparse.ArgumentParser()
@@ -62,6 +74,10 @@ for name in args.models:
     generate_kwargs = dict(max_new_tokens=128, num_beams=4, no_repeat_ngram_size=3, early_stopping=True)
     if cfg["fix_embeddings"]:
         generate_kwargs["decoder_start_token_id"] = tokenizer.pad_token_id
+
+    p('\n')
+    p(name.upper())
+    p('\n')
 
     for lang in args.langs:
         if lang not in cfg["langs"]:
