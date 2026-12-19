@@ -45,8 +45,8 @@ for file in outputs.iterdir():
             print(f"BERTScore F1 {mean(bertscore_score['f1'])}")
 
             sari_score = sari.compute(
-                sources=sources, 
-                predictions=preds, 
+                sources=sources,
+                predictions=preds,
                 references=refs_nested
             )
             print(f"SARI {sari_score['sari']}")
