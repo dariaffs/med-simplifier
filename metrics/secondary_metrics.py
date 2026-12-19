@@ -17,26 +17,28 @@ for file in outputs.iterdir():
 
             sources = [row["source"] for row in rows]
             preds = [row["prediction"] for row in rows]
-            refs = [[row["reference"]] for row in rows]
+            refs = [row["reference"] for row in rows]
+            refs_nested = [[row["reference"]] for row in rows]
 
             print(str(file).upper())
 
             sari_score = sari.compute(
                 sources=sources, 
                 predictions=preds, 
-                references=[[ref] for ref in refs]
+                references=refs_nested
             )
             print(f"SARI {sari_score['sari']}")
 
             rougeL_score = rouge.compute(
                 predictions=preds,
-                references=refs
+                references=refs_nested,
+                rouge_types=['rougeL']
             )
             print(f"ROUGE_L {rougeL_score['rougeL']}")
 
             bleu_score = bleu.compute(
                 predictions=preds,
-                references=refs
+                references=refs_nested
             )
             print(f"BLEU {bleu_score['score']}")
 
@@ -45,6 +47,6 @@ for file in outputs.iterdir():
                 references=refs,
                 lang=lang
             )
-            print(f"BERT SCORE {bertscore_score}")
+            print(f"BERT SCORE {bertscore_score['f1']}")
 
             print()
