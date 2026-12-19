@@ -117,4 +117,4 @@ Multilingual (eng + ru) agent for medical texts simplification with controllable
 
 ## Secondary metrics TODO
 
-TODO: SARI, BLEU, BERTScore, compression ratio
+TODO: SARI, BLEU, BERTScore, ROUGE
